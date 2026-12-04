@@ -949,7 +949,7 @@ namespace BoostOps
 #if UNITY_IOS
             return "app_store";
 #elif UNITY_ANDROID
-            return "google_play";
+            return AndroidStoreFromInstaller(BoostOpsEnvironment.GetInstallerSource());
 #else
             // Editor and other platforms: best-effort guess. Server will reject
             // with a clear validation error if the inferred store isn't valid;
@@ -967,6 +967,17 @@ namespace BoostOps
                     return "app_store";
             }
 #endif
+        }
+
+        // Installer package names: com.amazon.venezia (Amazon Appstore),
+        // com.sec.android.app.samsungapps (Galaxy Store), com.android.vending (Play).
+        // Sideloaded and unknown installs stay google_play.
+        private static string AndroidStoreFromInstaller(string installer)
+        {
+            string i = (installer ?? string.Empty).ToLowerInvariant();
+            if (i.Contains("amazon")) return "amazon_appstore";
+            if (i.Contains("samsung")) return "samsung_galaxy_store";
+            return "google_play";
         }
 
         private static bool InferSandbox()

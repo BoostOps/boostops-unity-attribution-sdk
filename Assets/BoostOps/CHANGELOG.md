@@ -2,6 +2,19 @@
 
 All notable changes to the BoostOps Unity SDK will be documented in this file.
 
+## [1.2.6] - 2026-12-04
+
+### Fixed
+
+- **Purchases from Amazon Appstore and Samsung Galaxy Store installs are no longer
+  reported as `google_play`.** When `BoostOpsPurchaseInfo.Store` isn't set, Android
+  now picks the store from the installer package: `amazon_appstore` for the Amazon
+  Appstore, `samsung_galaxy_store` for the Galaxy Store, and `google_play` otherwise
+  (including sideloaded installs).
+- `BoostOpsPurchaseInfo.Store` documents all four accepted values. Builds made
+  for Amazon or Samsung should still set it, because a sideloaded test build has no
+  store installer to detect.
+
 ## [1.2.5] - 2026-10-27
 
 ### Added
