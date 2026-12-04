@@ -936,33 +936,19 @@ namespace BoostOps.Analytics
             }
         }
         
-        private static string GetStoreIdentifier()
+        internal static string GetStoreIdentifier()
         {
+            if (BoostOps.BoostOpsStoreDetector.HasStoreOverride)
+            {
+                string overridden = BoostOps.BoostOpsStoreDetector.ToEventStoreLabel(BoostOps.BoostOpsStoreDetector.GetCurrentStore());
+                if (overridden != null)
+                    return overridden;
+            }
 #if UNITY_IOS
             return "ios";
 #elif UNITY_ANDROID
-            // Detect actual Android store from installer package name
-            string installer = BoostOps.BoostOpsEnvironment.GetInstallerSource();
-            
-            // Map installer source to store identifier
-            if (installer.Contains("google") || installer == "google_play")
-                return "google";
-            else if (installer.Contains("amazon"))
-                return "amazon";
-            else if (installer.Contains("samsung"))
-                return "samsung";
-            else if (installer.Contains("huawei"))
-                return "huawei";
-            else if (installer.Contains("xiaomi") || installer.Contains("mi"))
-                return "xiaomi";
-            else if (installer.Contains("oppo"))
-                return "oppo";
-            else if (installer.Contains("vivo"))
-                return "vivo";
-            else if (installer == "sideload" || installer == "unknown")
-                return "sideload";
-            else
-                return "google"; // Default to google for unknown Android stores
+            // Unrecognized installers keep the historical "google" default.
+            return BoostOps.BoostOpsStoreDetector.ToEventStoreLabel(BoostOps.BoostOpsStoreDetector.GetCurrentStore()) ?? "google";
 #elif UNITY_STANDALONE_OSX
             // macOS: Check if installed from Mac App Store
             // Mac App Store apps have a receipt at:

@@ -946,10 +946,16 @@ namespace BoostOps
 
         private static string InferStoreFromPlatform()
         {
+            if (BoostOpsStoreDetector.HasStoreOverride)
+            {
+                string overridden = BoostOpsStoreDetector.ToPurchaseStore(BoostOpsStoreDetector.GetCurrentStore());
+                if (overridden != null)
+                    return overridden;
+            }
 #if UNITY_IOS
             return "app_store";
 #elif UNITY_ANDROID
-            return AndroidStoreFromInstaller(BoostOpsEnvironment.GetInstallerSource());
+            return BoostOpsStoreDetector.ToPurchaseStore(BoostOpsStoreDetector.GetCurrentStore()) ?? "google_play";
 #else
             // Editor and other platforms: best-effort guess. Server will reject
             // with a clear validation error if the inferred store isn't valid;
@@ -968,18 +974,6 @@ namespace BoostOps
             }
 #endif
         }
-
-        // Installer package names: com.amazon.venezia (Amazon Appstore),
-        // com.sec.android.app.samsungapps (Galaxy Store), com.android.vending (Play).
-        // Sideloaded and unknown installs stay google_play.
-        private static string AndroidStoreFromInstaller(string installer)
-        {
-            string i = (installer ?? string.Empty).ToLowerInvariant();
-            if (i.Contains("amazon")) return "amazon_appstore";
-            if (i.Contains("samsung")) return "samsung_galaxy_store";
-            return "google_play";
-        }
-
         private static bool InferSandbox()
         {
             try
@@ -1702,34 +1696,11 @@ namespace BoostOps
         // Use AnalyticsProviderFactory to access providers
         
         /// <summary>
-        /// Get store identifier for analytics (using standardized names for backend consistency)
+        /// The store label sent in every event's context ("google", "amazon", "ios", ...).
         /// </summary>
         public static string GetStoreIdentifier()
         {
-            var detectedStore = BoostOpsStoreDetector.GetCurrentStore();
-            
-            // Use consistent naming for backend analytics
-            switch (detectedStore)
-            {
-                case BoostOpsStoreDetector.AppStore.GooglePlay:
-                    return "google";
-                case BoostOpsStoreDetector.AppStore.Amazon:
-                    return "amazon";
-                case BoostOpsStoreDetector.AppStore.Samsung:
-                    return "samsung";
-                case BoostOpsStoreDetector.AppStore.Huawei:
-                    return "huawei";
-                case BoostOpsStoreDetector.AppStore.iOS:
-                    return "ios";
-                case BoostOpsStoreDetector.AppStore.macOS:
-                    return "macos";
-                case BoostOpsStoreDetector.AppStore.WindowsStore:
-                    return "windows";
-                case BoostOpsStoreDetector.AppStore.Sideloaded:
-                    return "sideloaded";
-                default:
-                    return "unknown";
-            }
+            return BoostOps.Analytics.BoostOpsEventBuilder.GetStoreIdentifier();
         }
 
         

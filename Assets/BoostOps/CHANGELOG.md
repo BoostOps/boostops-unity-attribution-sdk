@@ -2,6 +2,30 @@
 
 All notable changes to the BoostOps Unity SDK will be documented in this file.
 
+## [1.2.7] - 2026-12-04
+
+### Added
+
+- **`BoostOpsSDK.SetStore(BoostOpsStoreDetector.AppStore)`** declares which store a
+  build is made for. It takes priority over installer detection for the event
+  context `store`, purchases, and cross-promo links. Call it before `Init()`.
+  Sideloaded test builds (Amazon App Tester, for example) previously reported
+  `sideload` on events and `google_play` on purchases.
+- `BoostOpsStoreDetector.AppStore` gains `Xiaomi`, `Oppo` and `Vivo`.
+
+### Fixed
+
+- The event context `store` and the purchase store now come from one exact-match
+  lookup of the installer package (`BoostOpsStoreDetector`). The old event logic
+  matched substrings, so any installer containing "mi" was labeled `xiaomi`.
+  Event labels are unchanged (`google`, `amazon`, `samsung`, `sideload`, ...).
+- `BoostOpsEnvironment.IsGooglePlayInstall()` was always false on Android; it
+  compared the installer package name against `"google_play"`.
+- `BoostOpsAnalyticsContract.GetStoreIdentifier()` returns the same label events
+  carry. It used a different vocabulary (`sideloaded`, `windows`, `unknown`).
+- `BoostOpsEnvironment.GetInstallerSource()` documents that Android returns the
+  installer's package name.
+
 ## [1.2.6] - 2026-12-04
 
 ### Fixed

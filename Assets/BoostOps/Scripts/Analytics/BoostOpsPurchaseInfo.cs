@@ -55,10 +55,9 @@ namespace BoostOps
         /// <summary>
         /// Override the auto-detected store. One of: "app_store", "google_play",
         /// "amazon_appstore", "samsung_galaxy_store".
-        /// Leave null to derive it: iOS reports app_store; Android uses the installer
-        /// package, falling back to google_play for Play and sideloaded installs.
-        /// Builds made for Amazon or Samsung should set this explicitly, since a
-        /// sideloaded test build has no store installer to detect.
+        /// Leave null to use BoostOpsSDK.SetStore() if called, otherwise detection:
+        /// iOS reports app_store; Android uses the installer package, falling back to
+        /// google_play for Play and sideloaded installs.
         /// </summary>
         public string Store;
 

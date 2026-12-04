@@ -17,17 +17,42 @@ namespace BoostOps
             iOS,           // iOS App Store (iPhone/iPad)
             macOS,         // macOS App Store (Mac)
             WindowsStore,
-            Sideloaded
+            Sideloaded,
+            Xiaomi,
+            Oppo,
+            Vivo
         }
         
         private static AppStore? cachedStore = null;
+        private static AppStore? storeOverride = null;
         
         /// <summary>
-        /// Get the app store this app was installed from
-        /// Results are cached for performance
+        /// Declare which store this build is made for. Takes priority over installer
+        /// detection for event context, purchases, and cross-promo links.
+        /// Call before BoostOpsSDK.Init() so the install event carries it.
+        /// Needed for sideloaded test builds (e.g. Amazon App Tester), which have no
+        /// store installer to detect.
+        /// </summary>
+        public static void SetStoreOverride(AppStore store)
+        {
+            storeOverride = store;
+        }
+        
+        public static void ClearStoreOverride()
+        {
+            storeOverride = null;
+        }
+        
+        public static bool HasStoreOverride => storeOverride.HasValue;
+        
+        /// <summary>
+        /// Get the app store this build is for: the override if one is set, otherwise
+        /// the store the app was installed from. Detection results are cached.
         /// </summary>
         public static AppStore GetCurrentStore()
         {
+            if (storeOverride.HasValue)
+                return storeOverride.Value;
             if (cachedStore.HasValue)
                 return cachedStore.Value;
                 
@@ -299,6 +324,15 @@ namespace BoostOps
                         return AppStore.Samsung;
                     case "com.huawei.appmarket":
                         return AppStore.Huawei;
+                    case "com.xiaomi.market":
+                    case "com.xiaomi.mipicks":
+                        return AppStore.Xiaomi;
+                    case "com.heytap.market":
+                    case "com.oppo.market":
+                        return AppStore.Oppo;
+                    case "com.bbk.appstore":
+                    case "com.vivo.appstore":
+                        return AppStore.Vivo;
                     default:
                         BoostOpsLogger.LogDebug("StoreDetector", $"Unknown installer '{installer}' - marking as unknown");
                         return AppStore.Unknown; // Unknown installer = unknown store
@@ -327,11 +361,55 @@ namespace BoostOps
 #endif
         
         /// <summary>
-        /// Force refresh store detection (clears cache)
+        /// Force refresh store detection (clears cache). Does not clear an override.
         /// </summary>
         public static void RefreshDetection()
         {
             cachedStore = null;
+        }
+        
+        /// <summary>
+        /// Label for the event context "store" field. These values are what existing
+        /// events and dashboards use, so they must not change.
+        /// Returns null when the store says nothing beyond the platform.
+        /// </summary>
+        internal static string ToEventStoreLabel(AppStore store)
+        {
+            switch (store)
+            {
+                case AppStore.GooglePlay:   return "google";
+                case AppStore.Amazon:       return "amazon";
+                case AppStore.Samsung:      return "samsung";
+                case AppStore.Huawei:       return "huawei";
+                case AppStore.Xiaomi:       return "xiaomi";
+                case AppStore.Oppo:         return "oppo";
+                case AppStore.Vivo:         return "vivo";
+                case AppStore.iOS:          return "ios";
+                case AppStore.macOS:        return "macos";
+                case AppStore.WindowsStore: return "microsoft";
+                case AppStore.Sideloaded:   return "sideload";
+                default:                    return null;
+            }
+        }
+        
+        /// <summary>
+        /// Value for the purchase endpoint's "store" field, which accepts only
+        /// app_store, google_play, amazon_appstore, samsung_galaxy_store.
+        /// Returns null for stores it can't represent.
+        /// </summary>
+        internal static string ToPurchaseStore(AppStore store)
+        {
+            switch (store)
+            {
+                case AppStore.iOS:
+                case AppStore.macOS:   return "app_store";
+                case AppStore.Amazon:  return "amazon_appstore";
+                case AppStore.Samsung: return "samsung_galaxy_store";
+                case AppStore.GooglePlay:
+                case AppStore.Sideloaded:
+                case AppStore.Unknown: return "google_play";
+                default:               return null;
+            }
         }
     }
 }

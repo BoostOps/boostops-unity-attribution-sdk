@@ -149,9 +149,13 @@ namespace BoostOps
         
         /// <summary>
         /// Get the app installer source
-        /// Returns: "google_play", "amazon_appstore", "sideload", "unknown", etc.
+        /// Android: the installer's package name ("com.android.vending" for Google Play,
+        /// "com.amazon.venezia" for the Amazon Appstore, ...), "sideload" when there is
+        /// none, "unknown" when the lookup fails.
         /// iOS returns "app_store"
         /// macOS returns "app_store" or "standalone"
+        /// Windows returns "microsoft_store" or "standalone"
+        /// For the store a build is meant for, use BoostOpsStoreDetector.GetCurrentStore().
         /// </summary>
         public static string GetInstallerSource()
         {
@@ -189,7 +193,7 @@ namespace BoostOps
         public static bool IsGooglePlayInstall()
         {
             #if UNITY_ANDROID
-            return GetInstallerSource() == "google_play";
+            return GetInstallerSource() == "com.android.vending";
             #else
             return false;
             #endif

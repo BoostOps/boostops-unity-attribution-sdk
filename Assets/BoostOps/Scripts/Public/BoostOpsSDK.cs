@@ -152,6 +152,24 @@ namespace BoostOps
         }
         
         /// <summary>
+        /// Declare which store this build is made for, e.g. Amazon or Samsung builds.
+        /// Takes priority over installer detection for event context, purchases, and
+        /// cross-promo links. Call before Init() so the install event carries it.
+        /// Without it, Android detects the store from the installer, which a sideloaded
+        /// test build doesn't have.
+        /// <code>
+        /// #if AMAZON_STORE
+        /// BoostOpsSDK.SetStore(BoostOpsStoreDetector.AppStore.Amazon);
+        /// #endif
+        /// BoostOpsSDK.Init();
+        /// </code>
+        /// </summary>
+        public static void SetStore(BoostOpsStoreDetector.AppStore store)
+        {
+            BoostOpsStoreDetector.SetStoreOverride(store);
+        }
+        
+        /// <summary>
         /// Initialize BoostOps SDK with callback
         /// Safe to call multiple times - will return immediately if already initialized
         /// </summary>
